@@ -1,5 +1,6 @@
 
 const express = require('express');
+const cors = require('cors');
 const sequelize = require('./config/database');
 
 const utilisateurRoutes = require('./routes/utilisateurRoutes');
@@ -13,6 +14,9 @@ const photoObjetRoutes = require('./routes/photoObjetRoutes');
 
 const app = express();
 const PORT = 3001;
+
+// Autoriser le frontend Vue (port 3000) a appeler l API
+app.use(cors());
 
 // Lire les données JSON
 app.use(express.json());
