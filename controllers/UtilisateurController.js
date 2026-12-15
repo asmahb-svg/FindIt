@@ -1,5 +1,5 @@
 
-const { Utilisateur } = require('../models');
+const { Utilisateur, Role, UtilisateurRole } = require('../models');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 
@@ -224,9 +224,26 @@ exports.connecterUtilisateur = async (req, res) => {
             { expiresIn: '1h' }
         );
 
+        // Chercher les rôles de l'utilisateur (pour le frontend : menu admin)
+        const relations = await UtilisateurRole.findAll({
+            where: { id_utilisateur: utilisateur.id_utilisateur }
+        });
+
+        const roles = await Role.findAll({
+            where: { id_role: relations.map(relation => relation.id_role) }
+        });
+
         res.status(200).json({
             message: 'Connexion réussie',
-            token
+            token,
+            utilisateur: {
+                id_utilisateur: utilisateur.id_utilisateur,
+                nom: utilisateur.nom,
+                prenom: utilisateur.prenom,
+                email: utilisateur.email,
+                telephone: utilisateur.telephone,
+                roles: roles.map(role => role.titre)
+            }
         });
 
     } catch (erreur) {
